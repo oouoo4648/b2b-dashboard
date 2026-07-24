@@ -1,0 +1,29 @@
+# ── GitHub Pages: index.html + logo.png 만 공개 ──────────
+# 파이프라인 코드
+run.py
+build_dashboard.py
+requirements.txt
+
+# 내부 문서 (파이프라인 설계 노출 방지)
+CLAUDE.md
+README.md
+
+# Claude 에이전트/스킬 설정 전체
+.claude/
+
+# 데이터 파일
+dashboard_data.json
+data/
+output/
+*.sqlite
+*.db
+*.xlsx
+*.csv
+*.json
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env

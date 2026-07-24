@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유트랜스퍼Biz 성과 리포트</title>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+:root{
+  --bg:#0B1437;--panel:#111C44;--panel2:#1B254B;--line:#202A4D;
+  --ink:#E9EDF7;--ink-dim:#A3AED0;--ink-mut:#707EAE;
+  --brand:#7551FF;--brand2:#3965FF;--cyan:#39D6E0;
+  --up:#01B574;--down:#EE5D50;--amber:#FFB547;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Segoe UI',-apple-system,sans-serif;background:var(--bg);color:var(--ink);
+  background-image:radial-gradient(1200px 600px at 85% -10%,rgba(117,81,255,.18),transparent 60%),
+                   radial-gradient(900px 500px at -5% 10%,rgba(57,101,255,.12),transparent 55%);
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 24px 60px}
+
+/* ── TopBar ── */
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+  display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;box-shadow:0 8px 24px rgba(117,81,255,.45)}
+.brand h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
+.brand .sub{font-size:12.5px;color:var(--ink-mut);margin-top:2px}
+.meta{text-align:right;font-size:12.5px;color:var(--ink-dim);line-height:1.7}
+.meta b{color:var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,181,71,.14);color:var(--amber);
+  border:1px solid rgba(255,181,71,.3);padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;margin-left:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── KPI ── */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 22px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(117,81,255,.22),transparent 70%)}
+.kpi .lab{font-size:12px;color:var(--ink-mut);font-weight:600;letter-spacing:.2px}
+.kpi .val{font-size:28px;font-weight:700;margin-top:8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .val.accent{color:var(--cyan)}
+.kpi .sub2{font-size:11.5px;color:var(--ink-mut);margin-top:4px}
+.kpi .delta{font-size:12.5px;margin-top:7px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.kpi .delta.up{color:var(--up)}.kpi .delta.down{color:var(--down)}
+.kpi .unit{font-size:13px;color:var(--ink-mut);font-weight:600;margin-left:3px}
+
+/* ── Cards ── */
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px 24px;margin-bottom:18px}
+.card h2{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.card .ch2sub{font-size:12.5px;color:var(--ink-mut);margin-top:3px;margin-bottom:16px;font-weight:500}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-mut);
+  border:1px solid transparent;background:transparent;transition:all .15s}
+.tab.active{background:rgba(117,81,255,.16);color:var(--ink);border-color:rgba(117,81,255,.35)}
+.tab:hover:not(.active){color:var(--ink-dim)}
+
+/* ── Month Nav ── */
+.nav-btn{padding:6px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);
+  color:var(--ink-dim);cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.nav-btn:hover:not([disabled]){border-color:var(--brand);color:var(--ink)}
+.nav-btn[disabled]{opacity:.4;cursor:not-allowed}
+.month-label{font-size:15px;font-weight:700;min-width:110px;text-align:center;color:var(--ink)}
+
+/* ── Section divider ── */
+.year-drop{position:absolute;top:calc(100% + 5px);left:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:4px;z-index:30;min-width:96px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.year-drop button{display:block;width:100%;padding:7px 14px;border:none;background:transparent;
+  color:var(--ink-dim);font-size:13px;font-weight:600;cursor:pointer;border-radius:7px;text-align:left}
+.year-drop button:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+.year-drop button.active{color:#FFB547;background:rgba(255,181,71,.12)}
+.period-divider{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;
+  border-top:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
+.period-divider>span{font-size:12px;color:var(--ink-mut);white-space:nowrap}
+
+/* ── SVG / Charts ── */
+svg text{fill:var(--ink-mut);font-size:10.5px;font-family:inherit}
+.gridline{stroke:#202A4D;stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:#0B1437;border:1px solid var(--line);border-radius:10px;
+  padding:9px 13px;font-size:12px;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50;
+  opacity:0;transition:opacity .1s;line-height:1.75;min-width:110px}
+.tip b{color:#fff}.tip hr{border:none;border-top:1px solid var(--line);margin:5px 0}
+.serieslegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-dim)}
+.serieslegend .it{display:inline-flex;align-items:center;gap:6px}
+.serieslegend .sw{width:10px;height:10px;border-radius:3px}
+.chart-label{font-size:12px;color:var(--ink-mut);font-weight:600;margin-bottom:6px}
+
+/* ── Retention Heatmap ── */
+.heat{margin-top:6px;overflow-x:auto}
+.heat table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}
+.heat th{font-size:10px;color:var(--ink-mut);font-weight:600;padding:3px;text-align:center}
+.heat td.yr{font-size:12px;color:var(--ink-dim);font-weight:700;text-align:left;padding-right:8px;white-space:nowrap;width:36px}
+.heat .cell{border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;
+  width:100%;height:32px;transition:transform .12s;cursor:default}
+.heat .cell:hover{filter:brightness(1.22);outline:2px solid rgba(255,255,255,.5)}
+.heat .cell.empty{background:var(--panel2);color:var(--ink-mut);font-weight:400}
+.hlegend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-mut);margin-top:10px;justify-content:flex-end}
+.hlegend .hbar{height:9px;width:130px;border-radius:5px}
+
+/* ── Tables ── */
+.tbl-wrap{overflow-x:auto;margin-top:12px;border-radius:10px;border:1px solid var(--line)}
+.tbl{border-collapse:collapse;width:100%;font-size:12px}
+.tbl thead th{
+  background:var(--panel2);color:var(--ink-mut);font-weight:600;
+  padding:9px 12px;text-align:right;border-bottom:2px solid var(--line);
+  white-space:nowrap;font-size:11px;letter-spacing:.2px}
+.tbl thead th.fxcol{text-align:left;position:sticky;left:0;z-index:3;background:var(--panel2)}
+.tbl tbody td{
+  padding:8px 12px;border-bottom:1px solid rgba(32,42,77,.6);
+  text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35}
+.tbl tbody td.fxcol{
+  text-align:left;font-weight:700;position:sticky;left:0;z-index:1;
+  background:var(--panel);border-right:1px solid var(--line)}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.035)}
+.tbl tbody tr:hover td.fxcol{background:rgba(117,81,255,.1)}
+.tbl tbody tr.sel td{background:rgba(117,81,255,.13)}
+.tbl tbody tr.sel td.fxcol{background:rgba(117,81,255,.25);border-left:3px solid var(--brand);color:var(--ink)}
+.tbl .est{color:var(--ink-dim)}
+.tbl .partial-tag{font-size:9px;color:var(--amber);margin-left:4px;vertical-align:middle}
+.tbl-note{font-size:11px;color:var(--ink-mut);margin-top:7px;text-align:right}
+.tbl-note span{color:var(--amber)}
+.tbl.compact thead th,.tbl.compact tbody td{padding:7px 10px;font-size:11.5px}
+.tbl.compact thead th{white-space:normal;word-break:keep-all;min-width:60px;line-height:1.3}
+.dval{display:inline;font-size:10px;font-weight:700;margin-left:5px}
+.dpos{color:var(--up)}.dneg{color:var(--down)}.dzero{color:var(--ink-mut)}
+
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = {"meta": {"generated_at": "2026-06-30T09:00:00+09:00", "ingested_at": "2026-06-23T08:30:00+09:00", "current_month": "2026-06", "provisional_date": "2026-06-16", "source": "B2B Dashboard Demo"}, "kpi": {"cum_customers": 12847, "auth_done": 10234, "auth_rate": 79.7, "use_1plus": 6814, "new_signups_ytd": 2531, "new_signups_yoy": 18.3, "jun_signups": 238}, "summary": {"months": ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"], "customers": {"2021": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 15], "2022": [27, 63, 57, 57, 48, 36, 27, 27, 6, 15, 15, 24], "2023": [12, 39, 27, 39, 60, 363, 165, 150, 144, 171, 180, 219], "2024": [228, 240, 342, 255, 249, 249, 312, 267, 189, 258, 276, 327], "2025": [210, 279, 201, 321, 219, 315, 417, 309, 480, 447, 426, 330], "2026": [531, 276, 486, 378, 297, 204, 0, 0, 0, 0, 0, 0]}, "amount": {"2021": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11297475, 42267715], "2022": [116418344, 326608790, 875339549, 892386162, 1756126239, 2649627442, 2688092900, 3464273659, 7520637638, 4195972484, 4440834534, 4182500886], "2023": [4589884061, 3957248298, 4667201084, 4381693270, 6043142532, 9039522790, 10020377994, 15167268858, 14272013108, 17123921052, 17601560826, 19672123296], "2024": [31621729496, 31234512046, 41474144134, 68703351549, 40789133175, 36889224169, 39093180161, 39719562298, 29057362488, 27938777828, 27888154186, 31127673896], "2025": [36755128417, 68092114258, 67163476482, 85274106715, 55160149779, 57011862166, 44319384109, 37513787017, 57273262011, 74202580410, 95535797357, 87662079522], "2026": [76020085306, 75191074903, 81164459474, 86796896312, 74729388489, 48691801011, 0, 0, 0, 0, 0, 0]}, "count": {"2021": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 3], "2022": [339, 444, 540, 531, 1746, 2274, 1764, 1494, 3051, 2316, 2340, 1692], "2023": [4581, 1593, 1680, 1422, 1593, 2484, 2898, 3156, 3153, 15777, 6408, 4269], "2024": [5175, 4785, 5175, 6747, 6252, 5136, 5346, 5499, 5643, 5583, 5622, 5715], "2025": [5676, 6585, 6099, 6354, 6417, 6645, 6720, 6507, 7365, 7302, 7815, 14301], "2026": [9489, 8577, 11769, 13524, 9732, 5502, 0, 0, 0, 0, 0, 0]}}, "retention": {"2021": {"join": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 15], "use": [9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]}, "2022": {"join": [27, 63, 57, 57, 48, 36, 27, 27, 6, 15, 15, 24], "use": [3, 30, 21, 15, 21, 15, 18, 9, 3, 9, 6, 18]}, "2023": {"join": [12, 39, 27, 39, 60, 363, 165, 150, 144, 171, 180, 219], "use": [6, 9, 12, 18, 27, 174, 75, 96, 66, 105, 111, 153]}, "2024": {"join": [228, 240, 342, 255, 249, 249, 312, 267, 189, 258, 276, 327], "use": [129, 168, 213, 150, 120, 159, 186, 138, 84, 135, 123, 168]}, "2025": {"join": [210, 279, 201, 321, 219, 315, 417, 309, 480, 447, 0, 0], "use": [99, 153, 99, 165, 114, 129, 168, 156, 123, 90, 0, 0]}}, "monthly_detail": {"2026": [{"ml": "1월", "new": 531, "cum": 9720, "auth_done": 7290, "auth_pend": 2430, "amount": 76020085306, "tx_count": 9489, "profit": 380100427, "m_active": 1140, "nj_tx": 126, "nj_amt": 2975000000, "a3m_tx": 27456, "a3m_co": 2340, "a3m_rate": 27.7, "a6m_tx": 42960, "a6m_co": 3150, "a6m_rate": 37.3, "partial": false}, {"ml": "2월", "new": 276, "cum": 9996, "auth_done": 7497, "auth_pend": 2499, "amount": 75191074903, "tx_count": 8577, "profit": 375955374, "m_active": 1020, "nj_tx": 69, "nj_amt": 1785000000, "a3m_tx": 25731, "a3m_co": 2160, "a3m_rate": 24.8, "a6m_tx": 39840, "a6m_co": 2970, "a6m_rate": 34.2, "partial": false}, {"ml": "3월", "new": 486, "cum": 10482, "auth_done": 7863, "auth_pend": 2619, "amount": 81164459474, "tx_count": 11769, "profit": 405822298, "m_active": 1350, "nj_tx": 144, "nj_amt": 3780000000, "a3m_tx": 32295, "a3m_co": 2550, "a3m_rate": 27.9, "a6m_tx": 49740, "a6m_co": 3450, "a6m_rate": 37.8, "partial": false}, {"ml": "4월", "new": 378, "cum": 10860, "auth_done": 8145, "auth_pend": 2715, "amount": 86796896312, "tx_count": 13524, "profit": 433984481, "m_active": 1560, "nj_tx": 156, "nj_amt": 4340000000, "a3m_tx": 36870, "a3m_co": 2880, "a3m_rate": 30.5, "a6m_tx": 57270, "a6m_co": 3870, "a6m_rate": 40.9, "partial": false}, {"ml": "5월", "new": 297, "cum": 11157, "auth_done": 8367, "auth_pend": 2790, "amount": 74729388489, "tx_count": 9732, "profit": 373646942, "m_active": 1260, "nj_tx": 114, "nj_amt": 3010000000, "a3m_tx": 35025, "a3m_co": 2670, "a3m_rate": 27.5, "a6m_tx": 53400, "a6m_co": 3600, "a6m_rate": 37.1, "partial": false}, {"ml": "6월", "new": 204, "cum": 11361, "auth_done": 8613, "auth_pend": 2748, "amount": 48691801011, "tx_count": 5502, "profit": 243459006, "m_active": 828, "nj_tx": 66, "nj_amt": 1729000000, "a3m_tx": 17151, "a3m_co": 1350, "a3m_rate": 13.7, "a6m_tx": 32532, "a6m_co": 2160, "a6m_rate": 21.8, "partial": true}], "2024": [{"ml": "1월", "new": 228, "cum": 2271, "auth_done": 1722, "auth_pend": 549, "amount": 31621729496, "tx_count": 5175, "profit": 158108646, "m_active": 129, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "2월", "new": 240, "cum": 2511, "auth_done": 1902, "auth_pend": 609, "amount": 31234512046, "tx_count": 4785, "profit": 156172558, "m_active": 168, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "3월", "new": 342, "cum": 2853, "auth_done": 2163, "auth_pend": 690, "amount": 41474144134, "tx_count": 5175, "profit": 207370720, "m_active": 213, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "4월", "new": 255, "cum": 3108, "auth_done": 2355, "auth_pend": 753, "amount": 68703351549, "tx_count": 6747, "profit": 343516758, "m_active": 150, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "5월", "new": 249, "cum": 3357, "auth_done": 2544, "auth_pend": 813, "amount": 40789133175, "tx_count": 6252, "profit": 203945665, "m_active": 120, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "6월", "new": 249, "cum": 3606, "auth_done": 2733, "auth_pend": 873, "amount": 36889224169, "tx_count": 5136, "profit": 184446122, "m_active": 159, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "7월", "new": 312, "cum": 3918, "auth_done": 2970, "auth_pend": 948, "amount": 39093180161, "tx_count": 5346, "profit": 195465900, "m_active": 186, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "8월", "new": 267, "cum": 4185, "auth_done": 3171, "auth_pend": 1014, "amount": 39719562298, "tx_count": 5499, "profit": 198597812, "m_active": 138, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "9월", "new": 189, "cum": 4374, "auth_done": 3315, "auth_pend": 1059, "amount": 29057362488, "tx_count": 5643, "profit": 145286813, "m_active": 84, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "10월", "new": 258, "cum": 4632, "auth_done": 3510, "auth_pend": 1122, "amount": 27938777828, "tx_count": 5583, "profit": 139693890, "m_active": 135, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "11월", "new": 276, "cum": 4908, "auth_done": 3720, "auth_pend": 1188, "amount": 27888154186, "tx_count": 5622, "profit": 139440770, "m_active": 123, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "12월", "new": 327, "cum": 5235, "auth_done": 3969, "auth_pend": 1266, "amount": 31127673896, "tx_count": 5715, "profit": 155638371, "m_active": 168, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}], "2025": [{"ml": "1월", "new": 210, "cum": 5445, "auth_done": 4128, "auth_pend": 1317, "amount": 36755128417, "tx_count": 5676, "profit": 183775641, "m_active": 99, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "2월", "new": 279, "cum": 5724, "auth_done": 4338, "auth_pend": 1386, "amount": 68092114258, "tx_count": 6585, "profit": 340460572, "m_active": 153, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "3월", "new": 201, "cum": 5925, "auth_done": 4491, "auth_pend": 1434, "amount": 67163476482, "tx_count": 6099, "profit": 335817384, "m_active": 99, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "4월", "new": 321, "cum": 6246, "auth_done": 4734, "auth_pend": 1512, "amount": 85274106715, "tx_count": 6354, "profit": 426370532, "m_active": 165, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "5월", "new": 219, "cum": 6465, "auth_done": 4899, "auth_pend": 1566, "amount": 55160149779, "tx_count": 6417, "profit": 275800749, "m_active": 114, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "6월", "new": 315, "cum": 6780, "auth_done": 5139, "auth_pend": 1641, "amount": 57011862166, "tx_count": 6645, "profit": 285059310, "m_active": 129, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "7월", "new": 417, "cum": 7197, "auth_done": 5454, "auth_pend": 1743, "amount": 44319384109, "tx_count": 6720, "profit": 221596921, "m_active": 168, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "8월", "new": 309, "cum": 7506, "auth_done": 5691, "auth_pend": 1815, "amount": 37513787017, "tx_count": 6507, "profit": 187568934, "m_active": 156, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "9월", "new": 480, "cum": 7986, "auth_done": 6054, "auth_pend": 1932, "amount": 57273262011, "tx_count": 7365, "profit": 286366311, "m_active": 123, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "10월", "new": 447, "cum": 8433, "auth_done": 6393, "auth_pend": 2040, "amount": 74202580410, "tx_count": 7302, "profit": 371012901, "m_active": 90, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "11월", "new": 426, "cum": 8859, "auth_done": 6714, "auth_pend": 2145, "amount": 95535797357, "tx_count": 7815, "profit": 477678988, "m_active": null, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}, {"ml": "12월", "new": 330, "cum": 9189, "auth_done": 6966, "auth_pend": 2223, "amount": 87662079522, "tx_count": 14301, "profit": 438310397, "m_active": null, "nj_tx": null, "nj_amt": null, "a3m_tx": null, "a3m_co": null, "a3m_rate": null, "a6m_tx": null, "a6m_co": null, "a6m_rate": null, "partial": false}]}, "daily": {"2026-06": [{"date": "2026-06-01", "cum_customers": "11169", "auth_done": "8454", "use_1plus": "5772", "remit_companies": "231", "traffic": "687"}, {"date": "2026-06-02", "cum_customers": "11190", "auth_done": "8472", "use_1plus": "5772", "remit_companies": "246", "traffic": "798"}, {"date": "2026-06-03", "cum_customers": "11205", "auth_done": "8472", "use_1plus": "5784", "remit_companies": "75", "traffic": "375"}, {"date": "2026-06-04", "cum_customers": "11226", "auth_done": "8505", "use_1plus": "5796", "remit_companies": "228", "traffic": "771"}, {"date": "2026-06-05", "cum_customers": "11235", "auth_done": "8514", "use_1plus": "5817", "remit_companies": "192", "traffic": "675"}, {"date": "2026-06-06", "cum_customers": "11235", "auth_done": "8514", "use_1plus": "5817", "remit_companies": "6", "traffic": "216"}, {"date": "2026-06-07", "cum_customers": "11241", "auth_done": "8514", "use_1plus": "5817", "remit_companies": "12", "traffic": "285"}, {"date": "2026-06-08", "cum_customers": "11259", "auth_done": "8526", "use_1plus": "5820", "remit_companies": "279", "traffic": "876"}, {"date": "2026-06-09", "cum_customers": "11268", "auth_done": "8544", "use_1plus": "5826", "remit_companies": "234", "traffic": "858"}, {"date": "2026-06-10", "cum_customers": "11277", "auth_done": "8577", "use_1plus": "5838", "remit_companies": "240", "traffic": "801"}, {"date": "2026-06-11", "cum_customers": "11289", "auth_done": "8577", "use_1plus": "5838", "remit_companies": "177", "traffic": "729"}, {"date": "2026-06-12", "cum_customers": "11307", "auth_done": "8577", "use_1plus": "5838", "remit_companies": "171", "traffic": "642"}, {"date": "2026-06-13", "cum_customers": "11313", "auth_done": "8577", "use_1plus": "5838", "remit_companies": "18", "traffic": "216"}, {"date": "2026-06-14", "cum_customers": "11316", "auth_done": "8577", "use_1plus": "5838", "remit_companies": "24", "traffic": "219"}, {"date": "2026-06-15", "cum_customers": "11340", "auth_done": "8598", "use_1plus": "5841", "remit_companies": "240", "traffic": "879"}, {"date": "2026-06-16", "cum_customers": "11361", "auth_done": "8613", "use_1plus": "5847", "remit_companies": "132", "traffic": "828"}], "2026-01": [{"date": "2026-01-01", "cum_customers": "9207", "auth_done": "6978", "use_1plus": "144", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "57", "provisional": false}, {"date": "2026-01-02", "cum_customers": "9222", "auth_done": "6990", "use_1plus": "291", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "117", "provisional": false}, {"date": "2026-01-03", "cum_customers": "9240", "auth_done": "7005", "use_1plus": "435", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "174", "provisional": false}, {"date": "2026-01-04", "cum_customers": "9258", "auth_done": "7017", "use_1plus": "582", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "231", "provisional": false}, {"date": "2026-01-05", "cum_customers": "9276", "auth_done": "7032", "use_1plus": "726", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "291", "provisional": false}, {"date": "2026-01-06", "cum_customers": "9291", "auth_done": "7044", "use_1plus": "870", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "348", "provisional": false}, {"date": "2026-01-07", "cum_customers": "9309", "auth_done": "7056", "use_1plus": "1017", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "405", "provisional": false}, {"date": "2026-01-08", "cum_customers": "9327", "auth_done": "7071", "use_1plus": "1161", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "465", "provisional": false}, {"date": "2026-01-09", "cum_customers": "9342", "auth_done": "7080", "use_1plus": "1305", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "522", "provisional": false}, {"date": "2026-01-10", "cum_customers": "9360", "auth_done": "7095", "use_1plus": "1452", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "582", "provisional": false}, {"date": "2026-01-11", "cum_customers": "9378", "auth_done": "7110", "use_1plus": "1596", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "639", "provisional": false}, {"date": "2026-01-12", "cum_customers": "9396", "auth_done": "7122", "use_1plus": "1743", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "696", "provisional": false}, {"date": "2026-01-13", "cum_customers": "9411", "auth_done": "7134", "use_1plus": "1887", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "756", "provisional": false}, {"date": "2026-01-14", "cum_customers": "9429", "auth_done": "7146", "use_1plus": "2031", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "813", "provisional": false}, {"date": "2026-01-15", "cum_customers": "9447", "auth_done": "7161", "use_1plus": "2178", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "870", "provisional": false}, {"date": "2026-01-16", "cum_customers": "9462", "auth_done": "7173", "use_1plus": "2322", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "930", "provisional": false}, {"date": "2026-01-17", "cum_customers": "9480", "auth_done": "7185", "use_1plus": "2469", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "987", "provisional": false}, {"date": "2026-01-18", "cum_customers": "9498", "auth_done": "7200", "use_1plus": "2613", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1044", "provisional": false}, {"date": "2026-01-19", "cum_customers": "9513", "auth_done": "7212", "use_1plus": "2757", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1104", "provisional": false}, {"date": "2026-01-20", "cum_customers": "9531", "auth_done": "7224", "use_1plus": "2904", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1161", "provisional": false}, {"date": "2026-01-21", "cum_customers": "9549", "auth_done": "7239", "use_1plus": "3048", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1218", "provisional": false}, {"date": "2026-01-22", "cum_customers": "9567", "auth_done": "7251", "use_1plus": "3195", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1278", "provisional": false}, {"date": "2026-01-23", "cum_customers": "9582", "auth_done": "7263", "use_1plus": "3339", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1335", "provisional": false}, {"date": "2026-01-24", "cum_customers": "9600", "auth_done": "7278", "use_1plus": "3483", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1395", "provisional": false}, {"date": "2026-01-25", "cum_customers": "9618", "auth_done": "7290", "use_1plus": "3630", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1452", "provisional": false}, {"date": "2026-01-26", "cum_customers": "9633", "auth_done": "7302", "use_1plus": "3774", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1509", "provisional": false}, {"date": "2026-01-27", "cum_customers": "9651", "auth_done": "7314", "use_1plus": "3918", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1569", "provisional": false}, {"date": "2026-01-28", "cum_customers": "9669", "auth_done": "7329", "use_1plus": "4065", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1626", "provisional": false}, {"date": "2026-01-29", "cum_customers": "9687", "auth_done": "7344", "use_1plus": "4209", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1683", "provisional": false}, {"date": "2026-01-30", "cum_customers": "9702", "auth_done": "7353", "use_1plus": "4356", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1743", "provisional": false}, {"date": "2026-01-31", "cum_customers": "9720", "auth_done": "7368", "use_1plus": "4500", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1800", "provisional": false}], "2026-02": [{"date": "2026-02-01", "cum_customers": "9729", "auth_done": "7374", "use_1plus": "168", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "69", "provisional": false}, {"date": "2026-02-02", "cum_customers": "9741", "auth_done": "7383", "use_1plus": "339", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "135", "provisional": false}, {"date": "2026-02-03", "cum_customers": "9750", "auth_done": "7392", "use_1plus": "507", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "204", "provisional": false}, {"date": "2026-02-04", "cum_customers": "9759", "auth_done": "7398", "use_1plus": "675", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "270", "provisional": false}, {"date": "2026-02-05", "cum_customers": "9768", "auth_done": "7404", "use_1plus": "846", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "339", "provisional": false}, {"date": "2026-02-06", "cum_customers": "9780", "auth_done": "7413", "use_1plus": "1014", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "405", "provisional": false}, {"date": "2026-02-07", "cum_customers": "9789", "auth_done": "7419", "use_1plus": "1182", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "474", "provisional": false}, {"date": "2026-02-08", "cum_customers": "9798", "auth_done": "7428", "use_1plus": "1353", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "540", "provisional": false}, {"date": "2026-02-09", "cum_customers": "9810", "auth_done": "7437", "use_1plus": "1521", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "609", "provisional": false}, {"date": "2026-02-10", "cum_customers": "9819", "auth_done": "7443", "use_1plus": "1692", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "675", "provisional": false}, {"date": "2026-02-11", "cum_customers": "9828", "auth_done": "7449", "use_1plus": "1860", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "744", "provisional": false}, {"date": "2026-02-12", "cum_customers": "9837", "auth_done": "7455", "use_1plus": "2028", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "813", "provisional": false}, {"date": "2026-02-13", "cum_customers": "9849", "auth_done": "7467", "use_1plus": "2199", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "879", "provisional": false}, {"date": "2026-02-14", "cum_customers": "9858", "auth_done": "7473", "use_1plus": "2367", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "948", "provisional": false}, {"date": "2026-02-15", "cum_customers": "9867", "auth_done": "7479", "use_1plus": "2535", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1014", "provisional": false}, {"date": "2026-02-16", "cum_customers": "9879", "auth_done": "7488", "use_1plus": "2706", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1083", "provisional": false}, {"date": "2026-02-17", "cum_customers": "9888", "auth_done": "7494", "use_1plus": "2874", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1149", "provisional": false}, {"date": "2026-02-18", "cum_customers": "9897", "auth_done": "7503", "use_1plus": "3042", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1218", "provisional": false}, {"date": "2026-02-19", "cum_customers": "9906", "auth_done": "7509", "use_1plus": "3213", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1284", "provisional": false}, {"date": "2026-02-20", "cum_customers": "9918", "auth_done": "7518", "use_1plus": "3381", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1353", "provisional": false}, {"date": "2026-02-21", "cum_customers": "9927", "auth_done": "7524", "use_1plus": "3552", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1419", "provisional": false}, {"date": "2026-02-22", "cum_customers": "9936", "auth_done": "7530", "use_1plus": "3720", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1488", "provisional": false}, {"date": "2026-02-23", "cum_customers": "9948", "auth_done": "7542", "use_1plus": "3888", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1554", "provisional": false}, {"date": "2026-02-24", "cum_customers": "9957", "auth_done": "7548", "use_1plus": "4059", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1623", "provisional": false}, {"date": "2026-02-25", "cum_customers": "9966", "auth_done": "7554", "use_1plus": "4227", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1692", "provisional": false}, {"date": "2026-02-26", "cum_customers": "9975", "auth_done": "7560", "use_1plus": "4395", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1758", "provisional": false}, {"date": "2026-02-27", "cum_customers": "9987", "auth_done": "7569", "use_1plus": "4566", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1827", "provisional": false}, {"date": "2026-02-28", "cum_customers": "9996", "auth_done": "7578", "use_1plus": "4734", "remit_companies": "9", "traffic": "306", "monthly_uniq_remit": "1893", "provisional": false}], "2026-03": [{"date": "2026-03-01", "cum_customers": "10011", "auth_done": "7587", "use_1plus": "162", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "66", "provisional": false}, {"date": "2026-03-02", "cum_customers": "10026", "auth_done": "7599", "use_1plus": "327", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "132", "provisional": false}, {"date": "2026-03-03", "cum_customers": "10044", "auth_done": "7614", "use_1plus": "489", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "195", "provisional": false}, {"date": "2026-03-04", "cum_customers": "10059", "auth_done": "7626", "use_1plus": "654", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "261", "provisional": false}, {"date": "2026-03-05", "cum_customers": "10074", "auth_done": "7635", "use_1plus": "816", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "327", "provisional": false}, {"date": "2026-03-06", "cum_customers": "10089", "auth_done": "7647", "use_1plus": "978", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "393", "provisional": false}, {"date": "2026-03-07", "cum_customers": "10107", "auth_done": "7662", "use_1plus": "1143", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "456", "provisional": false}, {"date": "2026-03-08", "cum_customers": "10122", "auth_done": "7671", "use_1plus": "1305", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "522", "provisional": false}, {"date": "2026-03-09", "cum_customers": "10137", "auth_done": "7683", "use_1plus": "1467", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "588", "provisional": false}, {"date": "2026-03-10", "cum_customers": "10152", "auth_done": "7695", "use_1plus": "1632", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "654", "provisional": false}, {"date": "2026-03-11", "cum_customers": "10167", "auth_done": "7707", "use_1plus": "1794", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "717", "provisional": false}, {"date": "2026-03-12", "cum_customers": "10185", "auth_done": "7719", "use_1plus": "1959", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "783", "provisional": false}, {"date": "2026-03-13", "cum_customers": "10200", "auth_done": "7731", "use_1plus": "2121", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "849", "provisional": false}, {"date": "2026-03-14", "cum_customers": "10215", "auth_done": "7743", "use_1plus": "2283", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "915", "provisional": false}, {"date": "2026-03-15", "cum_customers": "10230", "auth_done": "7755", "use_1plus": "2448", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "978", "provisional": false}, {"date": "2026-03-16", "cum_customers": "10248", "auth_done": "7767", "use_1plus": "2610", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1044", "provisional": false}, {"date": "2026-03-17", "cum_customers": "10263", "auth_done": "7779", "use_1plus": "2775", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1110", "provisional": false}, {"date": "2026-03-18", "cum_customers": "10278", "auth_done": "7791", "use_1plus": "2937", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1176", "provisional": false}, {"date": "2026-03-19", "cum_customers": "10293", "auth_done": "7803", "use_1plus": "3099", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1239", "provisional": false}, {"date": "2026-03-20", "cum_customers": "10311", "auth_done": "7815", "use_1plus": "3264", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1305", "provisional": false}, {"date": "2026-03-21", "cum_customers": "10326", "auth_done": "7827", "use_1plus": "3426", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1371", "provisional": false}, {"date": "2026-03-22", "cum_customers": "10341", "auth_done": "7839", "use_1plus": "3591", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1437", "provisional": false}, {"date": "2026-03-23", "cum_customers": "10356", "auth_done": "7851", "use_1plus": "3753", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1500", "provisional": false}, {"date": "2026-03-24", "cum_customers": "10371", "auth_done": "7860", "use_1plus": "3915", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1566", "provisional": false}, {"date": "2026-03-25", "cum_customers": "10389", "auth_done": "7875", "use_1plus": "4080", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1632", "provisional": false}, {"date": "2026-03-26", "cum_customers": "10404", "auth_done": "7887", "use_1plus": "4242", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1698", "provisional": false}, {"date": "2026-03-27", "cum_customers": "10419", "auth_done": "7899", "use_1plus": "4404", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1761", "provisional": false}, {"date": "2026-03-28", "cum_customers": "10434", "auth_done": "7908", "use_1plus": "4569", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1827", "provisional": false}, {"date": "2026-03-29", "cum_customers": "10452", "auth_done": "7923", "use_1plus": "4731", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1893", "provisional": false}, {"date": "2026-03-30", "cum_customers": "10467", "auth_done": "7935", "use_1plus": "4896", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "1959", "provisional": false}, {"date": "2026-03-31", "cum_customers": "10482", "auth_done": "7944", "use_1plus": "5058", "remit_companies": "9", "traffic": "381", "monthly_uniq_remit": "2022", "provisional": false}], "2026-04": [{"date": "2026-04-01", "cum_customers": "10494", "auth_done": "7953", "use_1plus": "180", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "72", "provisional": false}, {"date": "2026-04-02", "cum_customers": "10506", "auth_done": "7965", "use_1plus": "363", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "144", "provisional": false}, {"date": "2026-04-03", "cum_customers": "10521", "auth_done": "7974", "use_1plus": "543", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "216", "provisional": false}, {"date": "2026-04-04", "cum_customers": "10533", "auth_done": "7983", "use_1plus": "723", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "291", "provisional": false}, {"date": "2026-04-05", "cum_customers": "10545", "auth_done": "7992", "use_1plus": "906", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "363", "provisional": false}, {"date": "2026-04-06", "cum_customers": "10557", "auth_done": "8001", "use_1plus": "1086", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "435", "provisional": false}, {"date": "2026-04-07", "cum_customers": "10569", "auth_done": "8010", "use_1plus": "1266", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "507", "provisional": false}, {"date": "2026-04-08", "cum_customers": "10584", "auth_done": "8022", "use_1plus": "1449", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "579", "provisional": false}, {"date": "2026-04-09", "cum_customers": "10596", "auth_done": "8031", "use_1plus": "1629", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "651", "provisional": false}, {"date": "2026-04-10", "cum_customers": "10608", "auth_done": "8040", "use_1plus": "1809", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "723", "provisional": false}, {"date": "2026-04-11", "cum_customers": "10620", "auth_done": "8049", "use_1plus": "1992", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "795", "provisional": false}, {"date": "2026-04-12", "cum_customers": "10632", "auth_done": "8058", "use_1plus": "2172", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "870", "provisional": false}, {"date": "2026-04-13", "cum_customers": "10647", "auth_done": "8070", "use_1plus": "2352", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "942", "provisional": false}, {"date": "2026-04-14", "cum_customers": "10659", "auth_done": "8079", "use_1plus": "2535", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1014", "provisional": false}, {"date": "2026-04-15", "cum_customers": "10671", "auth_done": "8088", "use_1plus": "2715", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1086", "provisional": false}, {"date": "2026-04-16", "cum_customers": "10683", "auth_done": "8097", "use_1plus": "2895", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1158", "provisional": false}, {"date": "2026-04-17", "cum_customers": "10695", "auth_done": "8106", "use_1plus": "3078", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1230", "provisional": false}, {"date": "2026-04-18", "cum_customers": "10710", "auth_done": "8118", "use_1plus": "3258", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1302", "provisional": false}, {"date": "2026-04-19", "cum_customers": "10722", "auth_done": "8127", "use_1plus": "3438", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1377", "provisional": false}, {"date": "2026-04-20", "cum_customers": "10734", "auth_done": "8136", "use_1plus": "3621", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1449", "provisional": false}, {"date": "2026-04-21", "cum_customers": "10746", "auth_done": "8145", "use_1plus": "3801", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1521", "provisional": false}, {"date": "2026-04-22", "cum_customers": "10758", "auth_done": "8154", "use_1plus": "3981", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1593", "provisional": false}, {"date": "2026-04-23", "cum_customers": "10773", "auth_done": "8166", "use_1plus": "4164", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1665", "provisional": false}, {"date": "2026-04-24", "cum_customers": "10785", "auth_done": "8175", "use_1plus": "4344", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1737", "provisional": false}, {"date": "2026-04-25", "cum_customers": "10797", "auth_done": "8184", "use_1plus": "4524", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1809", "provisional": false}, {"date": "2026-04-26", "cum_customers": "10809", "auth_done": "8193", "use_1plus": "4707", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1881", "provisional": false}, {"date": "2026-04-27", "cum_customers": "10821", "auth_done": "8202", "use_1plus": "4887", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "1956", "provisional": false}, {"date": "2026-04-28", "cum_customers": "10836", "auth_done": "8214", "use_1plus": "5067", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "2028", "provisional": false}, {"date": "2026-04-29", "cum_customers": "10848", "auth_done": "8223", "use_1plus": "5250", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "2100", "provisional": false}, {"date": "2026-04-30", "cum_customers": "10860", "auth_done": "8232", "use_1plus": "5430", "remit_companies": "12", "traffic": "450", "monthly_uniq_remit": "2172", "provisional": false}], "2026-05": [{"date": "2026-05-01", "cum_customers": "10869", "auth_done": "8238", "use_1plus": "183", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "75", "provisional": false}, {"date": "2026-05-02", "cum_customers": "10878", "auth_done": "8247", "use_1plus": "369", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "147", "provisional": false}, {"date": "2026-05-03", "cum_customers": "10890", "auth_done": "8256", "use_1plus": "552", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "222", "provisional": false}, {"date": "2026-05-04", "cum_customers": "10899", "auth_done": "8262", "use_1plus": "735", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "294", "provisional": false}, {"date": "2026-05-05", "cum_customers": "10908", "auth_done": "8268", "use_1plus": "918", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "369", "provisional": false}, {"date": "2026-05-06", "cum_customers": "10917", "auth_done": "8274", "use_1plus": "1104", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "441", "provisional": false}, {"date": "2026-05-07", "cum_customers": "10926", "auth_done": "8283", "use_1plus": "1287", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "516", "provisional": false}, {"date": "2026-05-08", "cum_customers": "10938", "auth_done": "8292", "use_1plus": "1470", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "588", "provisional": false}, {"date": "2026-05-09", "cum_customers": "10947", "auth_done": "8298", "use_1plus": "1653", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "663", "provisional": false}, {"date": "2026-05-10", "cum_customers": "10956", "auth_done": "8304", "use_1plus": "1839", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "735", "provisional": false}, {"date": "2026-05-11", "cum_customers": "10965", "auth_done": "8310", "use_1plus": "2022", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "810", "provisional": false}, {"date": "2026-05-12", "cum_customers": "10974", "auth_done": "8319", "use_1plus": "2205", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "882", "provisional": false}, {"date": "2026-05-13", "cum_customers": "10986", "auth_done": "8328", "use_1plus": "2388", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "957", "provisional": false}, {"date": "2026-05-14", "cum_customers": "10995", "auth_done": "8334", "use_1plus": "2574", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1029", "provisional": false}, {"date": "2026-05-15", "cum_customers": "11004", "auth_done": "8340", "use_1plus": "2757", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1104", "provisional": false}, {"date": "2026-05-16", "cum_customers": "11013", "auth_done": "8349", "use_1plus": "2940", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1176", "provisional": false}, {"date": "2026-05-17", "cum_customers": "11022", "auth_done": "8355", "use_1plus": "3123", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1251", "provisional": false}, {"date": "2026-05-18", "cum_customers": "11031", "auth_done": "8361", "use_1plus": "3309", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1323", "provisional": false}, {"date": "2026-05-19", "cum_customers": "11043", "auth_done": "8370", "use_1plus": "3492", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1398", "provisional": false}, {"date": "2026-05-20", "cum_customers": "11052", "auth_done": "8376", "use_1plus": "3675", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1470", "provisional": false}, {"date": "2026-05-21", "cum_customers": "11061", "auth_done": "8385", "use_1plus": "3858", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1545", "provisional": false}, {"date": "2026-05-22", "cum_customers": "11070", "auth_done": "8391", "use_1plus": "4044", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1617", "provisional": false}, {"date": "2026-05-23", "cum_customers": "11079", "auth_done": "8397", "use_1plus": "4227", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1692", "provisional": false}, {"date": "2026-05-24", "cum_customers": "11091", "auth_done": "8406", "use_1plus": "4410", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1764", "provisional": false}, {"date": "2026-05-25", "cum_customers": "11100", "auth_done": "8415", "use_1plus": "4593", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1839", "provisional": false}, {"date": "2026-05-26", "cum_customers": "11109", "auth_done": "8421", "use_1plus": "4779", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1911", "provisional": false}, {"date": "2026-05-27", "cum_customers": "11118", "auth_done": "8427", "use_1plus": "4962", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "1986", "provisional": false}, {"date": "2026-05-28", "cum_customers": "11127", "auth_done": "8433", "use_1plus": "5145", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "2058", "provisional": false}, {"date": "2026-05-29", "cum_customers": "11139", "auth_done": "8442", "use_1plus": "5328", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "2133", "provisional": false}, {"date": "2026-05-30", "cum_customers": "11148", "auth_done": "8451", "use_1plus": "5514", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "2205", "provisional": false}, {"date": "2026-05-31", "cum_customers": "11157", "auth_done": "8457", "use_1plus": "5697", "remit_companies": "9", "traffic": "315", "monthly_uniq_remit": "2280", "provisional": false}]}};
+
+const {useState}=React;
+const h=React.createElement;
+const fmt=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
+const won=n=>{n=Number(n);if(n>=1e12)return(n/1e12).toFixed(1)+'조';if(n>=1e8)return(n/1e8).toFixed(1)+'억';if(n>=1e4)return Math.round(n/1e4).toLocaleString()+'만';return fmt(n);};
+const COLORS=['#707EAE','#3965FF','#39D6E0','#01B574','#FFB547','#7551FF'];
+
+const tip=()=>document.getElementById('tip');
+function showTip(e,html){const t=tip();t.innerHTML=html;t.style.opacity=1;t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY-10)+'px';}
+function hideTip(){tip().style.opacity=0;}
+
+/* 코호트 색상: 노랑 → 연두 → 초록 */
+function heatColor(v){
+  if(!v||v<=0)return'#1B254B';
+  const t=Math.min(1,v);
+  const stops=[[0,[27,37,75]],[0.18,[255,200,50]],[0.42,[190,225,35]],[0.68,[80,200,80]],[1,[1,181,116]]];
+  let i=0;while(i<stops.length-1&&t>=stops[i+1][0])i++;
+  if(i>=stops.length-1){const c=stops[stops.length-1][1];return`rgb(${c[0]},${c[1]},${c[2]})`;}
+  const[t0,c0]=stops[i],[t1,c1]=stops[i+1];const s=(t-t0)/(t1-t0);
+  return`rgb(${Math.round(c0[0]+(c1[0]-c0[0])*s)},${Math.round(c0[1]+(c1[1]-c0[1])*s)},${Math.round(c0[2]+(c1[2]-c0[2])*s)})`;
+}
+
+function KPI({lab,val,unit,delta,deltaLabel,deltaAbs,sub,accent}){
+  const dir=delta>0?'up':delta<0?'down':'';
+  return h('div',{className:'kpi'},
+    h('div',{className:'lab'},lab),
+    h('div',{className:'val'+(accent?' accent':'')},val,unit&&h('span',{className:'unit'},unit)),
+    sub&&h('div',{className:'sub2'},sub),
+    delta!=null&&h('div',{className:'delta '+dir},
+      h('span',null,delta>0?'▲':delta<0?'▼':'—'),
+      deltaAbs?(Math.abs(delta).toLocaleString('ko-KR')+'개 '):(Math.abs(delta).toFixed(1)+'% '),
+      h('span',{style:{color:'var(--ink-mut)',fontWeight:500}},deltaLabel)));
+}
+
+function LineChartSVG({rows,xKey,series,fmtY,height=300,highlightIdx,onColClick}){
+  const W=900,H=height,pad={l:60,r:16,t:16,b:30};
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  let max=0;rows.forEach(r=>series.forEach(s=>{max=Math.max(max,Number(r[s.key])||0);}));
+  const nm=(max||1)*1.12;
+  const xs=i=>pad.l+(rows.length<=1?iw/2:iw*i/(rows.length-1));
+  const ys=v=>pad.t+ih-(v/nm)*ih;
+  const colW=rows.length>1?iw/(rows.length-1):iw;
+  return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,preserveAspectRatio:'xMidYMid meet'},
+    [...Array(5)].map((_,i)=>{const v=nm*i/4,y=ys(v);return h('g',{key:i},
+      h('line',{className:'gridline',x1:pad.l,y1:y,x2:W-pad.r,y2:y}),
+      h('text',{x:pad.l-8,y:y+3,textAnchor:'end'},fmtY?fmtY(v):fmt(Math.round(v))));}),
+    rows.map((r,i)=>h('rect',{key:'h'+i,
+      x:i===0?pad.l:xs(i)-colW/2,y:pad.t,width:colW,height:ih,
+      fill:highlightIdx===i?'rgba(255,181,71,.08)':'transparent',
+      style:{cursor:'pointer'},onClick:()=>onColClick&&onColClick(highlightIdx===i?null:i),
+      onMouseMove:e=>showTip(e,'<b>'+r[xKey]+'</b><hr>'+series.filter(s=>r[s.key]>0).slice().reverse().map(s=>`<span style="color:${s.color}">${s.key}년</span> ${fmtY?fmtY(r[s.key]):fmt(r[s.key])}`).join('<br>')),
+      onMouseLeave:hideTip})),
+    highlightIdx!=null&&h('line',{x1:xs(highlightIdx),y1:pad.t,x2:xs(highlightIdx),y2:pad.t+ih,
+      stroke:'#FFB547',strokeWidth:2,strokeDasharray:'5 3',opacity:.75,style:{pointerEvents:'none'}}),
+    rows.map((r,i)=>h('text',{key:'x'+i,x:xs(i),y:H-10,textAnchor:'middle'},r[xKey])),
+    series.map(s=>{
+      const pts=rows.map((r,i)=>[xs(i),ys(Number(r[s.key])||0)]);
+      const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+      return h('g',{key:s.key},
+        h('path',{d,fill:'none',stroke:s.color,strokeWidth:s.bold?3:1.8,opacity:s.bold?1:.7,strokeLinejoin:'round',strokeLinecap:'round'}),
+        pts.map((p,i)=>h('circle',{key:i,cx:p[0],cy:p[1],r:s.bold?4:2.5,fill:s.color,opacity:s.bold?1:.7,
+          style:{cursor:'pointer',pointerEvents:'all'},
+          onMouseMove:e=>showTip(e,`<b>${s.key}년</b> ${rows[i][xKey]}<br>${fmtY?fmtY(Number(rows[i][s.key])):fmt(rows[i][s.key])}`),
+          onMouseLeave:hideTip,onClick:()=>onColClick&&onColClick(highlightIdx===i?null:i)})));
+    }));
+}
+
+const YEAR_COLORS={'2024':'rgba(140,158,190,0.35)','2025':'#3965FF','2026':'#EE5D50'};
+function MatrixChart({summary,metric,highlightIdx,onColClick}){
+  const months=summary.months;
+  const allSeries=Object.keys(summary[metric]).sort();
+  const series=allSeries.filter(y=>parseInt(y)>=2024);
+  const rows=months.map((m,i)=>{const o={month:m};series.forEach(y=>o[y]=Number(summary[metric][y][i])||0);return o;});
+  const sdef=series.map(y=>({key:y,color:YEAR_COLORS[y]||'#aaa',bold:y==='2026'}));
+  const fmtY=metric==='amount'?(v=>won(v)):(v=>fmt(Math.round(v)));
+  return h('div',null,
+    h(LineChartSVG,{rows,xKey:'month',series:sdef,fmtY,highlightIdx,onColClick}),
+    h('div',{className:'serieslegend',style:{justifyContent:'center'}},sdef.map(s=>h('span',{className:'it',key:s.key},
+      h('span',{className:'sw',style:{background:s.color}}),s.key+'년'))));
+}
+
+function MiniBarChart({rows,barKey,barLabel,barColor,lineKey,lineLabel,lineColor,xKey,height=140}){
+  if(!rows||!rows.length)return null;
+  const W=600,H=height,pad={l:64,r:lineKey?58:16,t:10,b:26};
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const n=rows.length;
+  const bw=Math.min(28,iw/(n*1.6));
+  const xs=i=>pad.l+bw/2+(n<=1?(iw-bw)/2:(iw-bw)*i/(n-1));
+  const colW=n>1?(iw-bw)/(n-1):iw;
+  let bmax=0;rows.forEach(r=>bmax=Math.max(bmax,Number(r[barKey])||0));bmax=(bmax||1)*1.18;
+  const yb=v=>pad.t+ih-(v/bmax)*ih;
+  let lmax=0;if(lineKey){rows.forEach(r=>lmax=Math.max(lmax,Number(r[lineKey])||0));lmax=(lmax||1)*1.15;}
+  const yl=v=>pad.t+ih-(v/lmax)*ih;
+  return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,preserveAspectRatio:'xMidYMid meet'},
+    [...Array(3)].map((_,i)=>{const v=bmax*i/2,y=yb(v);return h('g',{key:i},
+      h('line',{className:'gridline',x1:pad.l,y1:y,x2:W-pad.r,y2:y}),
+      h('text',{x:pad.l-6,y:y+3,textAnchor:'end',style:{fontSize:'9px'}},v>=1e8?won(v):fmt(Math.round(v))));}),
+    rows.map((r,i)=>h('text',{key:'x'+i,x:xs(i),y:H-5,textAnchor:'middle',style:{fontSize:'9.5px'}},r[xKey])),
+    rows.map((r,i)=>h('rect',{key:'h'+i,
+      x:xs(i)-colW/2,y:pad.t,width:colW,height:ih,fill:'transparent',style:{cursor:'default'},
+      onMouseMove:e=>{const v=Number(r[barKey])||0;const lv=lineKey?Number(r[lineKey])||0:null;
+        showTip(e,`<b>${r[xKey]}</b><hr>${barLabel}: <b>${v>=1e8?won(v):fmt(v)}</b>`+(lv!=null?`<br>${lineLabel}: <b>${lv.toFixed(1)}%</b>`:``));},
+      onMouseLeave:hideTip})),
+    rows.map((r,i)=>{const v=Number(r[barKey])||0,bh=(v/bmax)*ih;
+      return h('rect',{key:i,x:xs(i)-bw/2,y:pad.t+ih-Math.max(bh,0),width:bw,height:Math.max(bh,0),rx:3,
+        fill:barColor,opacity:.8,style:{pointerEvents:'none'}});}),
+    lineKey&&h('g',null,
+      h('path',{d:rows.map((r,i)=>(i?'L':'M')+xs(i).toFixed(1)+' '+yl(Number(r[lineKey])||0).toFixed(1)).join(' '),
+        fill:'none',stroke:lineColor,strokeWidth:2,strokeDasharray:'4 2',style:{pointerEvents:'none'}}),
+      rows.map((r,i)=>h('circle',{key:i,cx:xs(i),cy:yl(Number(r[lineKey])||0),r:3,fill:lineColor,style:{pointerEvents:'none'}})),
+      [0,lmax*0.5,lmax].map((v,j)=>h('text',{key:'rl'+j,x:W-pad.r+6,y:yl(v)+3,
+        textAnchor:'start',style:{fill:lineColor,fontSize:'9px'}},v.toFixed(0)+'%')))
+  );
+}
+
+const PERIOD_TABS=[
+  {id:'base',label:'기본지표',cols:[
+    {k:'new',lab:'신규가입',fmt:n=>n!=null?fmt(n)+'개':'—'},
+    {k:'cum',lab:'전체가입(누계)',fmt:n=>n!=null?fmt(n)+'개':'—'},
+    {k:'auth_done',lab:'승인완료',fmt:n=>n!=null?fmt(n)+'개':'—'},
+    {k:'auth_pend',lab:'승인전',fmt:n=>n!=null?fmt(n)+'개':'—'},
+    {k:'amount',lab:'송금액',fmt:n=>n!=null?won(n):'—'},
+    {k:'tx_count',lab:'송금건수',fmt:n=>n!=null?fmt(n)+'건':'—'},
+    {k:'profit',lab:'총이익(원화)',fmt:n=>n!=null?won(n):'—',est:true},
+  ]},
+  {id:'join',label:'당월 이용고객',cols:[
+    {k:'new',lab:'신규가입',fmt:n=>n!=null?fmt(n)+'개':'—'},
+    {k:'m_active',lab:'당월 이용고객',fmt:n=>n!=null?fmt(n)+'개':'—',est:true},
+    {k:'nj_tx',lab:'신규→송금건',fmt:n=>n!=null?fmt(n)+'건':'—',est:true},
+    {k:'nj_amt',lab:'신규→송금액',fmt:n=>n!=null?won(n):'—',est:true},
+  ],chart:{barKey:'new',barLabel:'신규가입',barColor:'#7551FF',lineKey:'nj_tx',lineLabel:'신규→송금건',lineColor:'#FFB547'}},
+  {id:'3m',label:'3개월 내 분석',cols:[
+    {k:'a3m_tx',lab:'3M내 송금건수',fmt:n=>n!=null?fmt(n)+'건':'—',est:true},
+    {k:'a3m_co',lab:'3M내 기업수',fmt:n=>n!=null?fmt(n)+'개':'—',est:true},
+    {k:'a3m_rate',lab:'3M내 비율',fmt:n=>n!=null?n.toFixed(1)+'%':'—',est:true},
+  ],chart:{barKey:'a3m_co',barLabel:'3M내 기업수',barColor:'#39D6E0',lineKey:'a3m_rate',lineLabel:'3M비율',lineColor:'#FFB547'}},
+  {id:'6m',label:'6개월 내 분석',cols:[
+    {k:'a6m_tx',lab:'6M내 송금건수',fmt:n=>n!=null?fmt(n)+'건':'—',est:true},
+    {k:'a6m_co',lab:'6M내 기업수',fmt:n=>n!=null?fmt(n)+'개':'—',est:true},
+    {k:'a6m_rate',lab:'6M내 비율',fmt:n=>n!=null?n.toFixed(1)+'%':'—',est:true},
+  ],chart:{barKey:'a6m_co',barLabel:'6M내 기업수',barColor:'#01B574',lineKey:'a6m_rate',lineLabel:'6M비율',lineColor:'#FFB547'}},
+];
+
+function PeriodContent({tab,rows,selectedMonthIdx,onSelect}){
+  const n=rows.length,revRows=[...rows].reverse();
+  const toOrigIdx=i=>n-1-i;
+  return h('div',null,
+    tab.chart&&rows.length>0&&h('div',{style:{marginBottom:'8px'}},
+      h('div',{className:'chart-label'},tab.chart.barLabel+(tab.chart.lineKey?` · ${tab.chart.lineLabel}`:'')+' 추이'),
+      h(MiniBarChart,{rows,barKey:tab.chart.barKey,barLabel:tab.chart.barLabel,barColor:tab.chart.barColor,
+        lineKey:tab.chart.lineKey,lineLabel:tab.chart.lineLabel,lineColor:tab.chart.lineColor,xKey:'ml'})),
+    !rows.length
+      ? h('div',{style:{padding:'14px 0',color:'var(--ink-mut)',fontSize:'13px'}},'데이터 없음')
+      : h('div',{className:'tbl-wrap'},
+          h('table',{className:'tbl'},
+            h('thead',null,h('tr',null,
+              h('th',{className:'fxcol'},'월'),
+              ...tab.cols.map(c=>h('th',{key:c.k,style:{color:c.est?'var(--amber)':undefined}},c.lab))
+            )),
+            h('tbody',null,revRows.map((row,i)=>{
+              const origIdx=toOrigIdx(i),sel=selectedMonthIdx===origIdx;
+              return h('tr',{key:i,className:sel?'sel':'',onClick:()=>onSelect(sel?null:origIdx),style:{cursor:'pointer'}},
+                h('td',{className:'fxcol'},row.ml,row.partial&&h('span',{className:'partial-tag'},'진행중')),
+                ...tab.cols.map(c=>h('td',{key:c.k,className:c.est?'est':''},c.fmt(row[c.k]))));
+            }))
+          )
+        ));
+}
+
+function RetentionHeat({ret}){
+  const months=['1','2','3','4','5','6','7','8','9','10','11','12'];
+  const years=Object.keys(ret).sort();
+  return h('div',{className:'heat'},
+    h('table',null,
+      h('thead',null,h('tr',null,h('th',null,''),...months.map(m=>h('th',{key:m},m+'월')))),
+      h('tbody',null,years.map(yr=>{const j=ret[yr].join,u=ret[yr].use;
+        return h('tr',{key:yr},h('td',{className:'yr'},yr),
+          ...months.map((m,i)=>{const jj=j[i],uu=u[i];
+            if(!jj)return h('td',{key:i},h('div',{className:'cell empty'},'·'));
+            const rate=uu/jj;
+            return h('td',{key:i},h('div',{className:'cell',
+              style:{background:heatColor(rate),color:rate<0.28?'rgba(255,255,255,.85)':'rgba(0,0,0,.72)'},
+              onMouseMove:e=>showTip(e,`<b>${yr}년 ${m}월</b> 코호트<br>가입 <b>${jj}</b>개 → 사용 <b>${uu}</b>개<br>전환율 <b>${(rate*100).toFixed(0)}%</b>`),
+              onMouseLeave:hideTip},(rate*100).toFixed(0)+'%'));}));}))
+    ),
+    h('div',{className:'hlegend'},'0%',
+      h('span',{className:'hbar',style:{background:'linear-gradient(90deg,#1B254B 0%,#FFC832 28%,#BEE123 52%,#50C850 72%,#01B574 100%)'}}),
+      '100%+'));
+}
+
+function DailyChartSVG({daily,highlightDayIdx,onDayClick,height=240}){
+  const W=1200,H=height,pad={l:16,r:90,t:34,b:30};
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const rows=daily.map(d=>({date:d.date.slice(5),remit:+d.remit_companies||0,traf:+d.traffic||0}));
+  if(!rows.length)return h('div',{style:{padding:'32px',color:'var(--ink-mut)',textAlign:'center',fontSize:'13px'}},'이 월의 일별 데이터가 없습니다.');
+  let rmax=0;
+  rows.forEach(r=>{rmax=Math.max(rmax,r.remit,r.traf);});
+  rmax=(rmax||1)*1.3;
+  const n=rows.length;
+  const bw=Math.min(14,iw/n*0.38);
+  const xs=i=>pad.l+bw/2+(n<=1?(iw-bw)/2:(iw-bw)*i/(n-1));
+  const colW=n>1?(iw-bw)/(n-1):iw;
+  const yr=v=>pad.t+ih-(v/rmax)*ih;
+  const pathD=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const tfPts=rows.map((r,i)=>[xs(i),yr(r.traf)]);
+  return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,preserveAspectRatio:'xMidYMid meet'},
+    h('defs',null,h('clipPath',{id:'dcc'},h('rect',{x:pad.l,y:0,width:iw,height:H}))),
+    h('text',{x:W-pad.r+20,y:pad.t-10,textAnchor:'start',style:{fill:'#FFB547',fontSize:'10px',fontWeight:600}},'일별 액티브'),
+    [...Array(5)].map((_,i)=>{const v=rmax*i/4,y=yr(v);return h('g',{key:i},
+      h('line',{className:'gridline',x1:pad.l,y1:y,x2:W-pad.r,y2:y}),
+      h('text',{key:'r'+i,x:W-pad.r+20,y:y+3,textAnchor:'start',style:{fill:'#FFB547',fontSize:'9.5px'}},fmt(Math.round(v))));}),
+    rows.map((r,i)=>(i%2===0||n<=10)&&h('text',{key:'x'+i,x:xs(i),y:H-10,textAnchor:'middle'},r.date)),
+    rows.map((r,i)=>{const hx=i===0?pad.l:xs(i)-colW/2;const hw=Math.min(W-pad.r,xs(i)+colW/2)-hx;return h('rect',{key:'dh'+i,
+      x:hx,y:pad.t,width:hw,height:ih,
+      fill:highlightDayIdx===i?'rgba(255,181,71,.08)':'transparent',
+      style:{cursor:'pointer'},onClick:()=>onDayClick&&onDayClick(highlightDayIdx===i?null:i),
+      onMouseMove:e=>showTip(e,`<b>${r.date}</b><hr>송금기업 <b>${fmt(r.remit)}</b>개사<br>송금건수 <b>${fmt(r.traf)}</b>건`),
+      onMouseLeave:hideTip});}),
+    highlightDayIdx!=null&&h('line',{x1:xs(highlightDayIdx),y1:pad.t,x2:xs(highlightDayIdx),y2:pad.t+ih,
+      stroke:'#FFB547',strokeWidth:2,strokeDasharray:'5 3',opacity:.75,style:{pointerEvents:'none'}}),
+    h('g',{clipPath:'url(#dcc)'},
+      rows.map((r,i)=>{const bh=(r.remit/rmax)*ih;return h('rect',{key:'b'+i,x:xs(i)-bw/2,y:pad.t+ih-bh,width:bw,height:bh,rx:2,fill:'#3965FF',opacity:.7,style:{pointerEvents:'none'}});}),
+      h('path',{d:pathD(tfPts),fill:'none',stroke:'#FFB547',strokeWidth:2,strokeLinejoin:'round',opacity:.85,style:{pointerEvents:'none'}}),
+      tfPts.map((p,i)=>h('circle',{key:'t'+i,cx:p[0],cy:p[1],r:2.5,fill:'#FFB547',style:{cursor:'pointer'},onMouseMove:e=>showTip(e,`<b>일별송금건</b> · ${rows[i].date}<br>${fmt(rows[i].traf)}건`),onMouseLeave:hideTip}))));
+}
+function DailyTable({daily,selectedIdx,onSelect,prevMonthLastDay}){
+  const n=daily.length,revDaily=[...daily].reverse();
+  const toOrigIdx=i=>n-1-i;
+  const DOW=['일','월','화','수','목','금','토'];
+  function fmtDate(s){const d=new Date(s+'T00:00:00');return s.slice(5)+'('+DOW[d.getDay()]+')';}
+  function getDailyNew(origIdx){
+    if(origIdx>0)return Number(daily[origIdx].cum_customers)-Number(daily[origIdx-1].cum_customers);
+    if(prevMonthLastDay)return Number(daily[0].cum_customers)-Number(prevMonthLastDay.cum_customers);
+    return null;
+  }
+  const cols=[
+    {k:'traffic',lab:'송금건'},
+    {k:'cum_customers',lab:'누계가입'},
+    {k:'auth_done',lab:'승인완료'},
+    {k:'use_1plus',lab:'전체 송금기업 (전체 1회이상 누계 - 중복제거)'},
+  ];
+  function hdrCell(lab){
+    const i=lab.indexOf('(');
+    if(i<0)return lab;
+    return h('span',null,lab.slice(0,i).trim(),h('br'),h('span',{style:{fontSize:'9px',fontWeight:400,opacity:.65}},lab.slice(i)));
+  }
+  return h('div',{className:'tbl-wrap',style:{marginTop:'14px'}},
+    h('table',{className:'tbl compact',style:{tableLayout:'fixed'}},
+      h('colgroup',null,
+        h('col',{style:{width:'72px'}}),
+        ...Array(6).fill(null).map((_,i)=>h('col',{key:i}))),
+      h('thead',null,h('tr',null,
+        h('th',{className:'fxcol'},'날짜'),
+        h('th',null,'당월가입'),
+        h('th',null,hdrCell('당월 송금기업 (당월 1회이상 누계 - 중복제거)')),
+        ...cols.map(m=>h('th',{key:m.k},hdrCell(m.lab)))
+      )),
+      h('tbody',null,revDaily.map((row,i)=>{
+        const origIdx=toOrigIdx(i),sel=selectedIdx===origIdx;
+        const dn=getDailyNew(origIdx);
+        const uniq=row.monthly_uniq_remit!=null?row.monthly_uniq_remit:null;
+        return h('tr',{key:i,className:sel?'sel':'',onClick:()=>onSelect(sel?null:origIdx),style:{cursor:'pointer'}},
+          h('td',{className:'fxcol'},fmtDate(row.date)),
+          h('td',null,dn!=null?fmt(dn):'—'),
+          h('td',null,fmt(row.remit_companies),uniq!=null&&h('span',{style:{color:'var(--ink-mut)',fontSize:'10px',marginLeft:'3px'}},'('+fmt(uniq)+')')),
+          ...cols.map(m=>h('td',{key:m.k},fmt(row[m.k]))));
+      }))
+    )
+  );
+}
+function MonthNav({current,months,onChange}){
+  const sorted=[...months].sort();
+  const idx=sorted.indexOf(current);
+  const hasPrev=idx>0,hasNext=idx<sorted.length-1;
+  const[y,m]=current?current.split('-'):['',''];
+  return h('div',{style:{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}},
+    h('button',{className:'nav-btn',disabled:!hasPrev,onClick:()=>hasPrev&&onChange(sorted[idx-1])},'◀ 이전달'),
+    h('span',{className:'month-label'},`${y}년 ${parseInt(m)||''}월`),
+    h('button',{className:'nav-btn',disabled:!hasNext,onClick:()=>hasNext&&onChange(sorted[idx+1])},'다음달 ▶'),
+    h('span',{style:{fontSize:'11.5px',color:'var(--ink-mut)'}},`(${sorted.length}개월 데이터)`));
+}
+
+function Legend({items,center}){return h('div',{className:'serieslegend',style:center?{justifyContent:'center'}:undefined},items.map(it=>
+  h('span',{className:'it',key:it.label},h('span',{className:'sw',style:{background:it.color}}),it.label)));}
+
+function App(){
+  const[metric,setMetric]=useState('customers');
+  const[selYear,setSelYear]=useState('2026');
+  const[selMonthIdx,setSelMonthIdx]=useState(null);
+  const[periodTab,setPeriodTab]=useState('base');
+  const[showYearDrop,setShowYearDrop]=useState(false);
+  const dailyObj=DATA.daily||{};
+  const dailyMonths=Object.keys(dailyObj).sort();
+  const[selDailyMonth,setSelDailyMonth]=useState(dailyMonths[dailyMonths.length-1]||null);
+  const[selDayIdx,setSelDayIdx]=useState(null);
+
+  const d=DATA,k=d.kpi;
+  const unauthCount=k.cum_customers-k.auth_done;
+  const useRate=((k.use_1plus/k.cum_customers)*100).toFixed(1);
+  const latestYearDetail=(d.monthly_detail||{})['2026']||[];
+  const curMD=latestYearDetail[latestYearDetail.length-1]||{};
+  const prevMD=latestYearDetail[latestYearDetail.length-2]||{};
+  const newDelta=(curMD.new!=null&&prevMD.new!=null)?curMD.new-prevMD.new:null;
+  const detailYear=periodTab==='base'?selYear:'2026';
+  const monthDetail=(d.monthly_detail||{})[detailYear]||[];
+  const availYears=Object.keys(d.monthly_detail||{}).sort().reverse();
+  const currentTab=PERIOD_TABS.find(t=>t.id===periodTab)||PERIOD_TABS[0];
+  const currentDailyData=dailyObj[selDailyMonth]||[];
+  const prevDailyMonthIdx=selDailyMonth?dailyMonths.indexOf(selDailyMonth)-1:-1;
+  const prevMonthData=prevDailyMonthIdx>=0?(dailyObj[dailyMonths[prevDailyMonthIdx]]||[]):[];
+  const prevMonthLastDay=prevMonthData.length>0?prevMonthData[prevMonthData.length-1]:null;
+  const[dy,dm]=selDailyMonth?selDailyMonth.split('-'):['',''];
+
+  function handleMonthChange(m){setSelDailyMonth(m);setSelDayIdx(null);}
+
+  return h('div',{className:'wrap'},
+    h('div',{className:'topbar'},
+      h('div',{className:'brand'},
+        h('div',{className:'logo',style:{padding:0,overflow:'hidden'}},
+          h('img',{src:'logo.png',width:42,height:42,alt:'UT',style:{display:'block',width:'100%',height:'100%',objectFit:'cover'}})),
+        h('div',null,h('h1',null,'유트랜스퍼Biz 성과 리포트'))),
+      h('div',{className:'meta'},
+        h('div',null,'기준 월 ',h('b',null,d.meta.current_month),
+          h('span',{className:'badge'},h('span',{className:'dot'}),d.meta.provisional_date.slice(5)+' 진행중')),
+        h('div',null,'데이터 수신 ',h('b',null,d.meta.ingested_at.slice(0,16).replace('T',' '))))),
+
+    h('div',{className:'kpis'},
+      h(KPI,{lab:'누계 가입고객',val:fmt(k.cum_customers),unit:'개사',sub:`인증전 ${fmt(unauthCount)}개사 포함`}),
+      h(KPI,{lab:'승인 완료',val:fmt(k.auth_done),unit:'개사',sub:`완료율 ${k.auth_rate}%`}),
+      h(KPI,{lab:'1회 이상 송금',val:fmt(k.use_1plus),unit:'개사',sub:`전환율 ${useRate}%`,accent:true}),
+      h(KPI,{lab:'올해 신규가입 (YTD)',val:fmt(k.new_signups_ytd),unit:'개사',delta:k.new_signups_yoy,deltaLabel:'YoY'}),
+      h(KPI,{lab:`당월 신규 (${parseInt(dm)||''}월)`,val:fmt(curMD.new!=null?curMD.new:k.jun_signups),unit:'개사',delta:newDelta,deltaLabel:'전월비',deltaAbs:true}),
+      h(KPI,{lab:'당월 이용 기업수',val:fmt(curMD.m_active),unit:'개사',sub:curMD.m_active&&k.cum_customers?`전체의 ${(curMD.m_active/k.cum_customers*100).toFixed(1)}%`:undefined})),
+
+    h('div',{className:'card'},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'14px',flexWrap:'wrap',gap:'10px'}},
+        h('div',null,h('h2',null,`${dy}년 ${parseInt(dm)||''}월 일별 지표`)),
+        h(MonthNav,{current:selDailyMonth,months:dailyMonths,onChange:handleMonthChange})),
+      h(DailyChartSVG,{daily:currentDailyData,highlightDayIdx:selDayIdx,onDayClick:setSelDayIdx}),
+      h(Legend,{center:true,items:[
+        {label:'송금기업 수',color:'#3965FF'},
+        {label:'일별 송금건',color:'#FFB547'},
+      ]}),
+      currentDailyData.length>0
+        ? h(DailyTable,{daily:currentDailyData,selectedIdx:selDayIdx,onSelect:setSelDayIdx,prevMonthLastDay})
+        : h('div',{style:{padding:'24px',color:'var(--ink-mut)',textAlign:'center',fontSize:'13px'}},
+            '이 월의 일별 데이터가 없습니다. run.py 실행 후 해당 월 데이터를 수신하세요.')),
+
+    h('div',{className:'card'},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'14px',gap:'10px',flexWrap:'wrap'}},
+        h('div',null,h('h2',null,'월별 지표')),
+        h('div',{className:'tabs'},
+          ...['customers','amount','count'].map(m=>
+            h('button',{key:m,className:'tab'+(metric===m?' active':''),onClick:()=>setMetric(m)},
+              {customers:'가입·이용수',amount:'송금액',count:'송금건'}[m])))),
+      h(MatrixChart,{summary:d.summary,metric,highlightIdx:selMonthIdx,onColClick:setSelMonthIdx}),
+      showYearDrop&&h('div',{style:{position:'fixed',inset:0,zIndex:29},onClick:()=>setShowYearDrop(false)}),
+      h('div',{className:'period-divider'},
+        h('div',{className:'tabs',style:{display:'flex',alignItems:'center',gap:'4px'}},
+          h('div',{style:{position:'relative'}},
+            h('button',{className:'tab'+(periodTab==='base'?' active':''),
+              onClick:()=>{setPeriodTab('base');setShowYearDrop(v=>!v);}},
+              selYear+'년 ▾'),
+            showYearDrop&&h('div',{className:'year-drop'},
+              availYears.map(y=>h('button',{key:y,className:(selYear===y?'active':''),
+                onClick:e=>{e.stopPropagation();setSelYear(y);setSelMonthIdx(null);setShowYearDrop(false);}},
+                y+'년')))),
+          ...PERIOD_TABS.slice(1).map(t=>h('button',{key:t.id,className:'tab'+(periodTab===t.id?' active':''),
+            onClick:()=>{setPeriodTab(t.id);setShowYearDrop(false);}},t.label)))),
+      h(PeriodContent,{tab:currentTab,rows:monthDetail,selectedMonthIdx:selMonthIdx,onSelect:setSelMonthIdx})),
+
+    h('div',{className:'card'},
+      h('h2',null,'가입 → 사용 전환'),
+      h('div',{className:'ch2sub'},'전 기간 1회 이상 송금 전환율'),
+      h(RetentionHeat,{ret:d.retention})));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
